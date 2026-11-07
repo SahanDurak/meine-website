@@ -28,7 +28,10 @@ test("blog index lists published articles, newest first", async ({ page }) => {
   const list = page.getByRole("list", { name: "Articles" });
   const rows = list.getByRole("listitem");
 
-  await expect(rows).toHaveCount(publishedDatesNewestFirst().length);
+  // Book reviews share this list but carry a year instead of a <time> date.
+  await expect(list.locator("time")).toHaveCount(
+    publishedDatesNewestFirst().length,
+  );
   const dates = await list
     .locator("time")
     .evaluateAll((elements) =>

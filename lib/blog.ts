@@ -2,8 +2,8 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 import type { MDXContent } from "mdx/types";
 
-// Categories shown as a mono label in the blog index. "books" is reserved for
-// the book reviews (issue #27) and has no entries yet.
+// Categories shown as a mono label in the blog index. "books" marks the book
+// reviews, which are loaded separately in lib/books.ts.
 export type BlogCategory = "article" | "books";
 
 export const categoryLabel: Record<BlogCategory, string> = {

@@ -1,26 +1,41 @@
 import Link from "next/link";
-import { PostMetaLine } from "@/components/blog/post-meta";
-import type { PostMeta } from "@/lib/blog";
+import type { ReactNode } from "react";
 
-type PostListProps = {
-  posts: PostMeta[];
+export type PostListEntry = {
+  key: string;
+  href: string;
+  title: string;
+  /** Mono metadata line shown above the title. */
+  meta: ReactNode;
+  /** Short text below the title. */
+  summary?: string;
 };
 
-// Index-like list: one row per post, the whole row is the link target.
-export function PostList({ posts }: PostListProps) {
-  if (posts.length === 0) {
-    return <p className="text-pencil">No articles yet.</p>;
+type PostListProps = {
+  entries: PostListEntry[];
+  label?: string;
+  emptyText?: string;
+};
+
+// Index-like list: one row per entry, the whole row is the link target.
+export function PostList({
+  entries,
+  label = "Articles",
+  emptyText = "No articles yet.",
+}: PostListProps) {
+  if (entries.length === 0) {
+    return <p className="text-pencil">{emptyText}</p>;
   }
 
   return (
-    <ol aria-label="Articles" className="flex flex-col border-t border-line">
-      {posts.map((post) => (
+    <ol aria-label={label} className="flex flex-col border-t border-line">
+      {entries.map((post) => (
         <li
-          key={post.slug}
+          key={post.key}
           className="border-b border-line even:[--pen:var(--sea)]"
         >
           <Link
-            href={`/blog/${post.slug}`}
+            href={post.href}
             className="group relative flex min-h-11 flex-col gap-2 py-5 pr-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             <svg
@@ -35,7 +50,7 @@ export function PostList({ posts }: PostListProps) {
             >
               <path d="M2 9c6-3 14-3 25-1M21 3l7 5-7 5" />
             </svg>
-            <PostMetaLine post={post} />
+            {post.meta}
             <span className="text-xl font-medium tracking-[-0.01em]">
               <span className="relative inline">
                 {post.title}
@@ -45,9 +60,11 @@ export function PostList({ posts }: PostListProps) {
                 />
               </span>
             </span>
-            <span className="max-w-prose text-sm leading-6 text-pencil">
-              {post.description}
-            </span>
+            {post.summary && (
+              <span className="max-w-prose text-sm leading-6 text-pencil">
+                {post.summary}
+              </span>
+            )}
           </Link>
         </li>
       ))}

@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# meine-website
 
-## Getting Started
+Source code of my personal website: **[sahandurak.com](https://www.sahandurak.com)**
 
-First, run the development server:
+I like building things, with code and with my hands. I also like drawing. The site is built around that contrast: an engineer's drawing sheet that someone has been sketching on.
+
+## What's on the site
+
+| Area         | Content                                         |
+| ------------ | ----------------------------------------------- |
+| **Home**     | Short intro with a drawing that draws itself    |
+| **About**    | Studies, work and projects                      |
+| **Blog**     | Articles as MDX files in `content/blog/`        |
+| **Creative** | Drawings, images and short videos, newest first |
+
+## Design idea: "Engineer's Sketchbook"
+
+Two layers overlap on every page:
+
+- **Technical layer:** monospaced labels, hairlines, dimension lines, coordinates
+- **Sketch layer:** ink and pencil lines, hand-drawn buttons and arrows, sketches that draw themselves
+
+The handwriting on the site is my own, turned into a font called _Sahan Hand_. The full design rules are in [`docs/design-brief.md`](docs/design-brief.md).
+
+## Tech stack
+
+- [Next.js](https://nextjs.org) (App Router) + TypeScript
+- Tailwind CSS
+- MDX for blog posts, no database, no CMS, no login
+- ESLint, Prettier, Playwright
+- Hosted on Vercel, deployed automatically from `main`
+
+## How I work on it
+
+The site is also a learning project for working with AI agents and CI/CD:
+
+- **Claude Code** with three subagents: `ui-designer`, `content-writer` and `code-reviewer`
+- A hook formats every file Claude edits with Prettier
+- `main` is protected: every change goes through a branch and a pull request
+- **GitHub Actions** run lint, format check, typecheck, build and Playwright tests on every pull request
+
+More details in the blog post [How this site is built](https://www.sahandurak.com/blog/how-this-site-is-built).
+
+## Run it locally
+
+Requirements: Node (version in `.nvmrc`, e.g. `nvm use`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Checks, as in CI:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npm run format:check
+npm run typecheck
+npm run build
+npx playwright install chromium   # once
+npm run test:e2e
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Third-party design skills
 
-## Learn More
+The design skills `impeccable` ([pbakaus/impeccable](https://github.com/pbakaus/impeccable)) and `emil-design-eng` ([emilkowalski/skills](https://github.com/emilkowalski/skills)) are not part of this repository. They are listed in `skills-lock.json` and installed locally into `.claude/skills/`, which is ignored by Git for these two skills. Their licenses are in their own repositories.
 
-To learn more about Next.js, take a look at the following resources:
+## License
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Code:** [MIT](LICENSE)
+- **Content:** All texts, photos, drawings, videos and the _Sahan Hand_ font are © Sahan Durak, all rights reserved. They are not covered by the MIT license.

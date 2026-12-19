@@ -12,6 +12,14 @@ This post is about one idea from my [Turbofan RUL Prediction](https://github.com
 
 The task is to predict the **Remaining Useful Life (RUL)** of jet engines: how many cycles an engine has left before it fails. I use the NASA C-MAPSS dataset, subset FD001. Each engine comes with a history of sensor readings, cycle by cycle, until it fails.
 
+<PlotFigure
+  src="/images/blog/physics-loss/sensors"
+  width={650}
+  height={388}
+  alt="Line chart of ten standardised sensors against cycles before failure, median over all 100 training engines. All curves stay almost flat until about 100 cycles before failure, then rise faster and faster."
+  caption="What the model sees: ten sensors that drift as an engine wears. Falling sensors are flipped so all curves point the same way."
+/>
+
 A standard model learns to minimise the error between predicted and true RUL. It does that well. But it has no idea how engines work. From one cycle to the next, it will sometimes predict that an engine has _gained_ life. That is physically impossible: without maintenance, an engine only wears out.
 
 ## The idea
@@ -50,6 +58,36 @@ On the FD001 test set, with a single seed (42):
   height={345}
   alt="Two bar charts. Left: RMSE on FD001 for Random Forest 17.17, LSTM lambda 0 13.45, lambda 10 13.69, lambda 100 14.38. Right: impossible RUL increases for the LSTMs, 12.8, 9.5 and 8.2 percent; not measured for the Random Forest."
   caption="Both LSTMs beat the Random Forest by a wide margin. Within the LSTMs, a stronger physics loss costs a little accuracy and buys plausibility."
+/>
+
+## Inside the predictions
+
+The numbers above are averages. To see what the physics loss actually changes, I ran the trained models on the 20 validation engines they never saw during training.
+
+<PlotFigure
+  src="/images/blog/physics-loss/trajectory"
+  width={643}
+  height={403}
+  alt="Line chart for validation engine 5: the true RUL is flat at 125, then falls linearly to 0 at cycle 270. All three LSTMs follow it closely; small triangles mark cycles where a prediction rose."
+  caption="One engine, start to failure. All three models find the point where wear begins. The triangles mark every cycle where a prediction went up."
+/>
+
+On a single engine the difference is hard to see. Across all validation engines, it is not:
+
+<PlotFigure
+  src="/images/blog/physics-loss/violations"
+  width={696}
+  height={418}
+  alt="Two strip charts, one row per validation engine, from start of life to failure. Marks show predictions that rose. Lambda 0: 12.8 percent of cycles in the degradation phase. Lambda 100: 8.3 percent, with visibly fewer marks."
+  caption="Every mark is a prediction that went up. With λ = 100 there are clearly fewer of them. (8.3 % here vs. 8.2 % above: the plot counts per engine, the training script per window pair.)"
+/>
+
+<PlotFigure
+  src="/images/blog/physics-loss/surface"
+  width={910}
+  height={448}
+  alt="Two 3D surfaces of predicted RUL for all validation engines over the last 160 cycles before failure, for lambda 0 and lambda 100. Both fall from about 110 to 0."
+  caption="All validation engines at once, aligned at failure. Both models learned the same overall shape; the difference lies in the small rises, not in the big picture."
 />
 
 ## What I learned

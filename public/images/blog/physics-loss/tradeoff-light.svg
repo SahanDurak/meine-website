@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-19T14:01:41.740655</dc:date>
+    <dc:date>2026-12-19T14:53:53.719117</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -1846,7 +1846,7 @@ z
     </g>
    </g>
    <g id="text_22">
-    <!-- FIG. 1 · ACCURACY VS. PLAUSIBILITY · FD001 · SEED 42 -->
+    <!-- FIG. 6 · ACCURACY VS. PLAUSIBILITY · FD001 · SEED 42 -->
     <g style="fill: #5e5a50" transform="translate(57.021641 17.637891) scale(0.09 -0.09)">
      <defs>
       <path id="DejaVuSansMono-29" d="M 728 4666 
@@ -2057,7 +2057,7 @@ z
      <use xlink:href="#DejaVuSansMono-2a" transform="translate(120.40625 0)"/>
      <use xlink:href="#DejaVuSansMono-11" transform="translate(180.609375 0)"/>
      <use xlink:href="#DejaVuSansMono-3" transform="translate(240.8125 0)"/>
-     <use xlink:href="#DejaVuSansMono-14" transform="translate(301.015625 0)"/>
+     <use xlink:href="#DejaVuSansMono-19" transform="translate(301.015625 0)"/>
      <use xlink:href="#DejaVuSansMono-3" transform="translate(361.21875 0)"/>
      <use xlink:href="#DejaVuSansMono-79" transform="translate(421.421875 0)"/>
      <use xlink:href="#DejaVuSansMono-3" transform="translate(481.625 0)"/>

@@ -44,9 +44,25 @@ On the FD001 test set, with a single seed (42):
 
 "Impossible increases" is the share of consecutive cycles in the degradation phase where the predicted RUL rises by more than one cycle.
 
+<PlotFigure
+  src="/images/blog/physics-loss/comparison"
+  width={676}
+  height={345}
+  alt="Two bar charts. Left: RMSE on FD001 for Random Forest 17.17, LSTM lambda 0 13.45, lambda 10 13.69, lambda 100 14.38. Right: impossible RUL increases for the LSTMs, 12.8, 9.5 and 8.2 percent; not measured for the Random Forest."
+  caption="Both LSTMs beat the Random Forest by a wide margin. Within the LSTMs, a stronger physics loss costs a little accuracy and buys plausibility."
+/>
+
 ## What I learned
 
 The physics loss works. At λ = 100 it cuts the impossible predictions by about a third. But it is not free: accuracy and NASA score get worse as λ grows. There is a real trade-off between a model that is accurate and a model that is plausible, and λ is the dial between them.
+
+<PlotFigure
+  src="/images/blog/physics-loss/tradeoff"
+  width={691}
+  height={422}
+  alt="Scatter plot of RMSE against the share of impossible RUL increases for lambda 0, 10 and 100. As lambda grows, impossible increases fall from 12.8 to 8.2 percent while RMSE rises from 13.45 to 14.38."
+  caption="Moving right means more plausible, moving up means less accurate. Every step of λ trades one for the other."
+/>
 
 For maintenance, plausibility matters. An engineer will not trust a model that says an engine got younger overnight.
 

@@ -2,6 +2,7 @@ import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactElement } from "react";
 import { isValidElement } from "react";
+import { PlotFigure } from "@/components/plot-figure";
 
 // Article typography (brief, section 3): Geist for running text with
 // leading 1.75 and about 65 characters per line, Geist Mono for code and
@@ -128,6 +129,7 @@ const components: MDXComponents = {
     />
   ),
   pre: CodeBlock,
+  PlotFigure,
 };
 
 export function useMDXComponents(): MDXComponents {

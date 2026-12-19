@@ -1,0 +1,57 @@
+---
+title: "An engine cannot heal itself"
+date: "2026-12-19"
+description: "A small case study: teaching an LSTM that jet engines only wear out, and measuring what that costs in accuracy."
+tags: ["machine-learning", "predictive-maintenance", "case-study"]
+draft: true
+---
+
+This post is about one idea from my [Turbofan RUL Prediction](https://github.com/SahanDurak/turbofan-rul-prediction) project: a loss function that knows something the data doesn't.
+
+## The problem
+
+The task is to predict the **Remaining Useful Life (RUL)** of jet engines: how many cycles an engine has left before it fails. I use the NASA C-MAPSS dataset, subset FD001. Each engine comes with a history of sensor readings, cycle by cycle, until it fails.
+
+A standard model learns to minimise the error between predicted and true RUL. It does that well. But it has no idea how engines work. From one cycle to the next, it will sometimes predict that an engine has _gained_ life. That is physically impossible: without maintenance, an engine only wears out.
+
+## The idea
+
+If the model doesn't know this rule, I can teach it during training.
+
+The model sees two consecutive windows of the same engine: cycle _t_ and cycle _t+1_. If the predicted RUL goes down, nothing happens. If it goes up, the model pays a penalty:
+
+```
+loss = MSE + λ · mean( relu(RUL_pred(t+1) − RUL_pred(t))² )
+```
+
+The factor λ sets how strict the rule is. With λ = 0 it is a normal model.
+
+## How I kept it honest
+
+- **No leakage.** Training and validation are split by engine, not by row, and the scaler only sees training engines.
+- **Windows.** Each engine's history is cut into windows of 30 cycles. The label is clipped at 125, because early in life a healthy engine looks the same at every cycle.
+- **More than one metric.** Besides RMSE and MAE I use the NASA score, which punishes late predictions harder than early ones. A late prediction means the engine fails before maintenance.
+- **Reproducible.** Data versioned with DVC, every run logged to MLflow, environment pinned with uv.
+
+## Results
+
+On the FD001 test set, with a single seed (42):
+
+- **Random Forest** with rolling features: RMSE 17.17
+- **LSTM, λ = 0:** RMSE 13.45, NASA score 284, impossible increases 12.8 %
+- **LSTM, λ = 10:** RMSE 13.69, NASA score 338, impossible increases 9.5 %
+- **LSTM, λ = 100:** RMSE 14.38, NASA score 400, impossible increases 8.2 %
+
+"Impossible increases" is the share of consecutive cycles in the degradation phase where the predicted RUL rises by more than one cycle.
+
+## What I learned
+
+The physics loss works. At λ = 100 it cuts the impossible predictions by about a third. But it is not free: accuracy and NASA score get worse as λ grows. There is a real trade-off between a model that is accurate and a model that is plausible, and λ is the dial between them.
+
+For maintenance, plausibility matters. An engineer will not trust a model that says an engine got younger overnight.
+
+## Limits and next steps
+
+These are results from a single seed, so small differences can be noise. Next I want to run multiple seeds, try early stopping on a combined accuracy and plausibility criterion, and move on to the harder subsets FD002 to FD004 with several operating conditions.
+
+The code, figures and all runs are in the [repository](https://github.com/SahanDurak/turbofan-rul-prediction).
